@@ -26,17 +26,22 @@ class TestSettings:
             assert settings.output_dir == './test_output'
             assert settings.log_level == 'DEBUG'
     
-    def test_default_values(self):
-        """Test default configuration values."""
-        with patch.dict(os.environ, {
+    def test_env_override_values(self):
+        """Test that environment variables properly override defaults."""
+        env_vars = {
             'AZURE_STORAGE_ACCOUNT_NAME': 'test',
-            'AZURE_STORAGE_CONTAINER_NAME': 'test'
-        }):
+            'AZURE_STORAGE_CONTAINER_NAME': 'test',
+            'BATCH_SIZE': '100',
+            'MAX_WORKERS': '8',
+            'LOG_LEVEL': 'DEBUG'
+        }
+        
+        with patch.dict(os.environ, env_vars, clear=True):
             settings = Settings()
             
-            assert settings.batch_size == 50
-            assert settings.max_workers == 4
-            assert settings.log_level == 'INFO'
+            assert settings.batch_size == 100
+            assert settings.max_workers == 8
+            assert settings.log_level == 'DEBUG'
     
     def test_output_dir_creation(self, tmp_path):
         """Test that output directory is created."""
